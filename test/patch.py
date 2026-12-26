@@ -23,11 +23,11 @@ if mode == "wetter":
     import re
     m = root + "/manifest.xml"; x = open(m).read()
     open(m, "w").write(re.sub(r'application id="[^"]+"', 'application id="0f0e0d0c-1111-4222-8333-444455556666"', x))
-    sub(root + "/source/KlarApp.mc",
+    sub(root + "/source-openmeteo/KlarApp.mc",
         ("Background.registerForTemporalEvent(new Time.Duration(5 * 60));",
          'Application.Storage.setValue("loc", [52.52, 13.41]);\n        Background.registerForTemporalEvent(Time.now());'),
         ("    function onBackgroundData(data) as Void {\n", '    function onBackgroundData(data) as Void {\n        System.println("VORDERGRUND " + data);\n'))
-    sub(root + "/source/WeatherService.mc",
+    sub(root + "/source-openmeteo/WeatherService.mc",
         ("        var result = null;\n", '        var result = null;\n        System.println("ANTWORT " + code + " " + data);\n'))
 if mode == "aod":
     sub(root + "/source/KlarView.mc", ("private var mSleeping = false;", "private var mSleeping = true;"))

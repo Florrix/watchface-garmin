@@ -40,6 +40,10 @@ Der Build nutzt Community-Images (blackshadev) mit dem Garmin-SDK, nicht offizie
 - **Absturz (IQ-Symbol auf der Uhr) oder Build-Fehler zu `packingFormat`:** das Attribut in `resources/drawables/drawables.xml` überall entfernen. Die App wird dadurch größer.
 - **Temperatur bleibt stehen:** Garmin Connect einmal öffnen und synchronisieren.
 
+## Variante ohne Open-Meteo
+
+`monkey-garmin.jungle` baut dasselbe Watchface nur mit Garmin-Wetter, ohne Hintergrundabruf und mit eigener App-ID. Der kostenlose Open-Meteo-Zugang gilt nur für nicht kommerzielle Nutzung.
+
 ## Anpassen
 
 Farben und Positionen stehen oben in `source/KlarView.mc`. `tools/make_scenes.py` zeichnet die Landschaften, `tools/make_fonts.py` die Schriften.
