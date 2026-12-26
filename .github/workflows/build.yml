@@ -1,0 +1,90 @@
+name: Watchface bauen
+
+# Spart Build-Minuten: Ein normaler Push startet nichts.
+#   "[build]" in der Commit-Nachricht baut die Dateien (rund 1 Minute)
+#   "[test]"  prüft Temperaturabruf und Always-on im Simulator (rund 3 Minuten)
+on:
+  push:
+
+concurrency:
+  group: klar-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # legt das Ergebnis unter dist/ in diesen Branch
+
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[build]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # die Container bekommen keinen Zugriff auf das Repo
+
+      # Garmin verlangt eine Signatur. Der Schlüssel liegt nur als Secret DEVELOPER_KEY (base64) vor.
+      # Das Repo ist öffentlich, deshalb landet er weder im Code noch in den Ergebnissen.
+      # Ohne Secret läuft nur eine Prüfung mit Wegwerf-Schlüssel, dist/ bleibt dann unverändert.
+      - name: Signierschlüssel bereitstellen
+        env:
+          KEY: ${{ secrets.DEVELOPER_KEY }}
+        run: |
+          mkdir -p out
+          if [ -n "$KEY" ]; then
+            printf '%s' "$KEY" | base64 -d > developer_key
+            echo "HAS_KEY=true" >> "$GITHUB_ENV"
+          else
+            openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -out developer_key
+            echo "::warning::Secret DEVELOPER_KEY fehlt, es wird nur geprüft, ob der Code baut."
+          fi
+
+      # Community-Image mit Garmin-SDK 9.3.1, auf einen festen Stand gepinnt.
+      # Das volle JRE kommt dazu, weil dem Image der JPG-Encoder für die Hintergrundbilder fehlt.
+      - name: Bauen (.prg für USB, .iq für die Beta)
+        run: |
+          cat > "$RUNNER_TEMP/build.sh" <<'SH'
+          set -e
+          apk add --no-cache openjdk17-jre >/dev/null
+          MB="java -jar /connectiq/bin/monkeybrains.jar -f monkey.jungle -y developer_key -w"
+          echo "::group::Typprüfung (nur zur Information)"
+          $MB -d fr265 -o /tmp/check.prg -l 2 || true
+          echo "::endgroup::"
+          $MB -d fr265 -o out/klar.prg -l 0
+          $MB -e -r -o out/klar.iq -l 0
+          ls -la out
+          SH
+          docker run --rm -v "$PWD:/w" -v "$RUNNER_TEMP/build.sh:/build.sh" -w /w --entrypoint sh \
+            ghcr.io/blackshadev/garmin-connectiq-tools:9.3.1@sha256:679a38dde573700c368f634aab0a93a1a843869b19423d17a5418cbcb56ba72a /build.sh
+
+      - name: Ergebnis unter dist/ ablegen
+        if: env.HAS_KEY == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist && cp out/klar.iq out/klar.prg dist/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist && git commit -qm "Build aus Lauf ${{ github.run_id }}" || exit 0
+          git push -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:$GITHUB_REF_NAME
+
+  test:
+    if: contains(github.event.head_commit.message, '[test]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Im Garmin-Simulator testen
+        run: docker run --rm -v "$PWD:/w" --entrypoint bash ghcr.io/matco/connectiq-tester:latest /w/test/sim.sh aod wetter
+      - name: Screenshots unter dist/ ablegen
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist && cp shots/*.jpg dist/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist && git commit -qm "Screenshots aus Lauf ${{ github.run_id }}" || exit 0
+          git push -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:$GITHUB_REF_NAME

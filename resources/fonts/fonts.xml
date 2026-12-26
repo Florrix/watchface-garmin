@@ -1,0 +1,10 @@
+<fonts>
+    <font id="TimeBold" filename="time_bold.fnt" antialias="true"/>
+    <font id="TimeMid" filename="time_mid.fnt" antialias="true"/>
+    <font id="TimeLight" filename="time_light.fnt" antialias="true"/>
+    <font id="Temp" filename="temp.fnt" antialias="true"/>
+    <font id="Value" filename="value.fnt" antialias="true"/>
+    <font id="Small" filename="small.fnt" antialias="true"/>
+    <font id="WeatherIcons" filename="weather.fnt" antialias="true"/>
+    <font id="Icons" filename="icons.fnt" antialias="true"/>
+</fonts>

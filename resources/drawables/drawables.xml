@@ -1,0 +1,27 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher.png"/>
+    <bitmap id="ClearDawn" filename="clear_dawn.png" packingFormat="jpg"/>
+    <bitmap id="ClearDay" filename="clear_day.png" packingFormat="jpg"/>
+    <bitmap id="ClearDusk" filename="clear_dusk.png" packingFormat="jpg"/>
+    <bitmap id="ClearNight" filename="clear_night.png" packingFormat="jpg"/>
+    <bitmap id="CloudyDawn" filename="cloudy_dawn.png" packingFormat="jpg"/>
+    <bitmap id="CloudyDay" filename="cloudy_day.png" packingFormat="jpg"/>
+    <bitmap id="CloudyDusk" filename="cloudy_dusk.png" packingFormat="jpg"/>
+    <bitmap id="CloudyNight" filename="cloudy_night.png" packingFormat="jpg"/>
+    <bitmap id="GreyDawn" filename="grey_dawn.png" packingFormat="jpg"/>
+    <bitmap id="GreyDay" filename="grey_day.png" packingFormat="jpg"/>
+    <bitmap id="GreyDusk" filename="grey_dusk.png" packingFormat="jpg"/>
+    <bitmap id="GreyNight" filename="grey_night.png" packingFormat="jpg"/>
+    <bitmap id="SnowDawn" filename="snow_dawn.png" packingFormat="jpg"/>
+    <bitmap id="SnowDay" filename="snow_day.png" packingFormat="jpg"/>
+    <bitmap id="SnowDusk" filename="snow_dusk.png" packingFormat="jpg"/>
+    <bitmap id="SnowNight" filename="snow_night.png" packingFormat="jpg"/>
+    <bitmap id="FogDawn" filename="fog_dawn.png" packingFormat="jpg"/>
+    <bitmap id="FogDay" filename="fog_day.png" packingFormat="jpg"/>
+    <bitmap id="FogDusk" filename="fog_dusk.png" packingFormat="jpg"/>
+    <bitmap id="FogNight" filename="fog_night.png" packingFormat="jpg"/>
+    <bitmap id="StormDawn" filename="storm_dawn.png" packingFormat="jpg"/>
+    <bitmap id="StormDay" filename="storm_day.png" packingFormat="jpg"/>
+    <bitmap id="StormDusk" filename="storm_dusk.png" packingFormat="jpg"/>
+    <bitmap id="StormNight" filename="storm_night.png" packingFormat="jpg"/>
+</drawables>
