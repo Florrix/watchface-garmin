@@ -51,7 +51,10 @@ jobs:
           $MB -d fr265 -o /tmp/check.prg -l 2 || true
           echo "::endgroup::"
           $MB -d fr265 -o out/klar.prg -l 0
-          $MB -e -r -o out/klar.iq -l 0
+          $MB -e -r -o out/klar-beta.iq -l 0
+          # Garmin verlangt für die öffentliche Version eine andere App-ID als für die Beta
+          sed -i 's/application id="[^"]*"/application id="56cbe7f0-2cf5-45fc-844e-5799916f4f6e"/' manifest.xml
+          $MB -e -r -o out/klar-release.iq -l 0
           ls -la out
           SH
           docker run --rm -v "$PWD:/w" -v "$RUNNER_TEMP/build.sh:/build.sh" -w /w --entrypoint sh \
@@ -62,7 +65,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
-          mkdir -p dist && cp out/klar.iq out/klar.prg dist/
+          mkdir -p dist && cp out/klar-beta.iq out/klar-release.iq out/klar.prg dist/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dist && git commit -qm "Build aus Lauf ${{ github.run_id }}" || exit 0

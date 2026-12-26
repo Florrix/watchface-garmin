@@ -1,0 +1,5 @@
+# Datenschutz / Privacy
+
+**Deutsch:** Klar fragt die aktuelle Temperatur bei [Open-Meteo](https://open-meteo.com/en/terms) ab. Dafür wird der ungefähre Standort (auf zwei Nachkommastellen gerundet, rund 1 km) über das verbundene Handy gesendet. Wie bei jeder Internetabfrage sieht Open-Meteo dabei die IP-Adresse. Der Standort und der letzte Wetterwert werden auf der Uhr gespeichert und verschwinden beim Deinstallieren. Puls, Schritte und Akkustand werden nur angezeigt und verlassen die Uhr nicht. Der Entwickler erhält keine Daten. Fragen bitte als Issue in diesem Repo.
+
+**English:** Klar requests the current temperature from [Open-Meteo](https://open-meteo.com/en/terms). To do so, it sends your approximate location (rounded to two decimals, about 1 km) through the connected phone. As with any internet request, Open-Meteo sees the IP address. Location and the latest weather value are stored on the watch and removed when you uninstall. Heart rate, steps and battery are only displayed and never leave the watch. The developer receives no data. Please open an issue in this repo for questions.

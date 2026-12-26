@@ -50,8 +50,8 @@ build("time_bold",  n(600), same(D), cap=100, tabular=D)
 build("time_mid",   n(500), same(D), cap=100, tabular=D)
 build("time_light", n(300), same(D + ":"), cap=100, tabular=D)
 build("temp",  t(500), {**same(D + "-°"), "-": "–"}, cap=34)
-build("value", t(500), same(D + ".%-"), cap=27)
-build("small", t(500), same(D + " vorhmin"), cap=17)
+build("value", t(500), same(D + ".,%-"), cap=27)
+build("small", t(500), same(D + " vorhminag"), cap=17)
 W = {"A":0xF0599,"B":0xF0594,"C":0xF0595,"D":0xF0F31,"E":0xF0590,"F":0xF0591,"G":0xF0597,"H":0xF0596,"I":0xF0598,"J":0xF067F,"K":0xF067E,"L":0xF059D}
 S = {"a":0xF02D1,"b":0xF15C8,"c":0xF140B,"d":0xF0079}
 build("weather", mdi, {k: chr(v) for k, v in W.items()}, size=50)

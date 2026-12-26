@@ -215,7 +215,8 @@ class KlarView extends WatchUi.WatchFace {
             mTemp, H_TEMP, label, old ? C_DIM : C_TEXT, 9);
         if (old) {
             // Veraltete Werte ehrlich kennzeichnen statt als aktuell auszugeben
-            var s = "vor " + (w[2] / 3600) + " h";
+            var h = w[2] / 3600;
+            var s = isGerman(settings) ? "vor " + h + " h" : h + " h ago";
             text(dc, CX - dc.getTextWidthInPixels(s, mSmall) / 2, Y_AGE - H_SMALL / 2, mSmall, s, C_OLD);
         }
     }
@@ -244,7 +245,7 @@ class KlarView extends WatchUi.WatchFace {
         drawGondola(dc, steps.toFloat() / goal);
         var s = steps.toString();
         if (steps >= 1000) {
-            s = (steps / 1000).toString() + "." + (steps % 1000).format("%03d");
+            s = (steps / 1000).toString() + (isGerman(System.getDeviceSettings()) ? "." : ",") + (steps % 1000).format("%03d");
         }
         iconAndText(dc, X_STEPS, Y_ROW, mIcons, H_ICON, "b", C_STEPS, mValue, H_VALUE, s, C_TEXT, 7);
     }
@@ -264,6 +265,10 @@ class KlarView extends WatchUi.WatchFace {
         }
         iconAndText(dc, X_BATTERY, Y_ROW, mIcons, H_ICON, stats.charging ? "c" : "d", color,
             mValue, H_VALUE, Math.round(level).toNumber().toString() + "%", C_TEXT, 3);
+    }
+
+    private function isGerman(settings) as Lang.Boolean {
+        return settings.systemLanguage == System.LANGUAGE_DEU;
     }
 
     private function arcSweep(part) as Lang.Number {

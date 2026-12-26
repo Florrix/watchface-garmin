@@ -14,9 +14,9 @@ Uhrzeit, Wetter mit Temperatur, Puls, Akku und Schritte in einer Berglandschaft,
 
 1. Den Signierschlüssel als Secret `DEVELOPER_KEY` speichern (Settings > Secrets and variables > Actions). Er gehört nie in dieses öffentliche Repo.
 2. Einen Commit mit `[build]` in der Nachricht pushen. Ohne diesen Zusatz startet kein Build. `[test]` startet den Simulator-Test.
-3. Die fertigen Dateien liegen danach unter `dist/`.
-4. `klar.iq` unter apps-developer.garmin.com hochladen und als **Beta** markieren. Betas sieht nur dein eigenes Konto.
-5. Den App-Link am Handy öffnen und in der Connect-IQ-App installieren. Er muss mit `apps.garmin.com` beginnen, sonst öffnet sich die App nicht.
+3. Unter `dist/` liegen danach `klar-beta.iq` und `klar-release.iq`. Garmin verlangt für beide verschiedene App-IDs, eine Beta wird nie zur öffentlichen App.
+4. Hochladen unter https://apps-developer.garmin.com/en-US/developer/dashboard. Bilder und Texte liegen in `store/`.
+5. Beta installieren: in der Adresse der App `apps-developer` durch `apps` ersetzen, den Link am Handy öffnen und in der Connect-IQ-App installieren.
 
 Der Build nutzt Community-Images (blackshadev) mit dem Garmin-SDK, nicht offizielle von Garmin.
 
