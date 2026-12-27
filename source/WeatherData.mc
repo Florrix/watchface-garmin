@@ -6,13 +6,13 @@ import Toybox.Position;
 import Toybox.Time;
 import Toybox.Weather;
 
-// Wählt die frischeste Wetterquelle aus: zuerst Open-Meteo, sonst Garmin.
+// Picks the freshest weather source: Open-Meteo first, otherwise Garmin.
 module WeatherData {
 
-    const FRESH = 45 * 60;      // so lange gilt Open-Meteo ohne Vergleich als aktuell
-    const MAX_AGE = 6 * 3600;   // ältere Werte werden gar nicht mehr gezeigt
+    const FRESH = 45 * 60;      // Open-Meteo counts as current for this long without comparing
+    const MAX_AGE = 6 * 3600;   // older values are not shown at all
 
-    // Ergebnis: [Temperatur °C, Icon-Zeichen, Alter in Sekunden] oder null
+    // Result: [temperature °C, icon character, age in seconds] or null
     function current() as Lang.Array? {
         var now = Time.now().value();
         var garmin = Weather.getCurrentConditions();
@@ -35,7 +35,7 @@ module WeatherData {
         return (best != null && best[2] < MAX_AGE) ? best : null;
     }
 
-    // Auf 2 Nachkommastellen (rund 1 km) gerundet, mehr braucht das Wetter nicht.
+    // Rounded to 2 decimals (about 1 km), the weather needs no more.
     function rememberLocation(garmin) as Void {
         var pos = (garmin != null) ? garmin.observationLocationPosition : null;
         if (pos == null) {
@@ -49,7 +49,7 @@ module WeatherData {
         var lat = Math.round(deg[0] * 100) / 100.0;
         var lon = Math.round(deg[1] * 100) / 100.0;
         if ((lat == 0 && lon == 0) || lat.abs() > 90 || lon.abs() > 180) {
-            return;     // Platzhalter statt echter Position
+            return;     // placeholder instead of a real position
         }
         var old = Application.Storage.getValue("loc");
         if (!(old instanceof Lang.Array) || old[0].toFloat() != lat.toFloat() || old[1].toFloat() != lon.toFloat()) {
@@ -57,7 +57,7 @@ module WeatherData {
         }
     }
 
-    // Tageszeit nach echtem Sonnenstand: 0 Morgen, 1 Tag, 2 Abend, 3 Nacht
+    // Time of day from the real sun: 0 morning, 1 day, 2 evening, 3 night
     function phase() as Lang.Number {
         var now = Time.now().value();
         var today = Time.today().value();
@@ -80,8 +80,8 @@ module WeatherData {
         return 1;
     }
 
-    // Icon-Zeichen: A Sonne, B Mond, C/D wolkig Tag/Nacht, E bedeckt, F Nebel,
-    // G Regen, H Starkregen, I Schnee, J Schneeregen, K Gewitter, L Wind
+    // Icon characters: A sun, B moon, C/D cloudy day/night, E overcast, F fog,
+    // G rain, H heavy rain, I snow, J sleet, K thunderstorm, L wind
     function wmoIcon(code, day) as Lang.String {
         if (code <= 1) { return day ? "A" : "B"; }
         if (code == 2) { return day ? "C" : "D"; }

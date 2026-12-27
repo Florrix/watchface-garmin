@@ -1,3 +1,3 @@
-# Variante ohne Open-Meteo, mit eigener App-ID
+# Variant without Open-Meteo, with its own app ID
 project.manifest = manifest-garmin.xml
 base.sourcePath = source;source-garmin

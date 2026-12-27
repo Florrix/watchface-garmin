@@ -1,7 +1,7 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Variante ohne eigenen Wetterabruf: nutzt nur das Garmin-Wetter und braucht keinen Hintergrunddienst.
+// Variant without its own weather request: uses only Garmin weather and needs no background service.
 class KlarApp extends Application.AppBase {
 
     function initialize() {
