@@ -40,7 +40,7 @@ Für Wetterdaten muss Garmin Connect auf dem Handy laufen. Dein ungefährer Stan
 
 Wetterdaten: Open-Meteo.com (CC BY 4.0)
 
-**What's New:** First release (1.0).
+**What's New:** First release (1.0):
 
 **Category:** Digital oder Weather, je nach Auswahl
 **Privacy policy:** https://github.com/Florrix/watchface-garmin/blob/main/PRIVACY.md
