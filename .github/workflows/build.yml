@@ -107,13 +107,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:   # at least one watch per display size, the weather request once
+        include:   # one watch per display size, the weather request once
           - { device: fr265s, modes: scenes aod }              # 360
           - { device: fr170, modes: scenes aod }               # 390
-          # 390 without enhanced graphics support
-          - { device: vivoactive5, modes: scenes aod }
-          - { device: fr165m, modes: scenes aod }
-          - { device: approachs50, modes: scenes aod }
           - { device: fr265, modes: weather scenes aod }       # 416
           - { device: fr965, modes: scenes aod }               # 454
           - { device: fenix9pro51mm, modes: scenes aod }       # 466

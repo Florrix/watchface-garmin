@@ -40,9 +40,9 @@ Für Wetterdaten muss Garmin Connect auf dem Handy laufen. Dein ungefährer Stan
 
 Wetterdaten: Open-Meteo.com (CC BY 4.0)
 
-**What's New (1.1.0):** Now for 45 round AMOLED watches, from Forerunner 265s to fēnix 9 Pro.
+**What's New (1.1.0):** Now for 42 round AMOLED watches, from Forerunner 265s to fēnix 9 Pro.
 
-**What's New (1.1.0, German):** Jetzt für 45 runde AMOLED-Uhren, von Forerunner 265s bis fēnix 9 Pro.
+**What's New (1.1.0, German):** Jetzt für 42 runde AMOLED-Uhren, von Forerunner 265s bis fēnix 9 Pro.
 
 **Category:** Digital or Weather, depending on what is offered
 **Privacy policy:** https://github.com/Florrix/watchface-garmin/blob/main/PRIVACY.md

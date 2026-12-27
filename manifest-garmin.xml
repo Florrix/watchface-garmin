@@ -2,7 +2,6 @@
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
     <iq:application id="904d777c-eaf7-46d4-85fc-5fb0df416208" version="1.1.0" type="watchface" name="@Strings.AppName" entry="KlarApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="4.2.0">
         <iq:products>
-            <iq:product id="approachs50"/>
             <iq:product id="approachs7042mm"/>
             <iq:product id="approachs7047mm"/>
             <iq:product id="approachs7243mm"/>
@@ -26,7 +25,6 @@
             <iq:product id="fenix9pro47mm"/>
             <iq:product id="fenix9pro51mm"/>
             <iq:product id="fenixe"/>
-            <iq:product id="fr165m"/>
             <iq:product id="fr170"/>
             <iq:product id="fr170m"/>
             <iq:product id="fr265"/>
@@ -45,7 +43,6 @@
             <iq:product id="venu3s"/>
             <iq:product id="venu441mm"/>
             <iq:product id="venu445mm"/>
-            <iq:product id="vivoactive5"/>
             <iq:product id="vivoactive6"/>
         </iq:products>
         <iq:permissions>

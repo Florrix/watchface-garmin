@@ -15,16 +15,17 @@ The watch shows German texts if its language is German, otherwise English.
 
 ## Supported watches
 
-45 round AMOLED models (`manifest.xml` has the exact list):
+42 round AMOLED models (`manifest.xml` has the exact list):
 
-- **Forerunner:** 165 Music, 170, 170 Music, 265, 265s, 570, 965, 970
+- **Forerunner:** 170, 170 Music, 265, 265s, 570, 965, 970
 - **fēnix, epix, MARQ:** fēnix 8, 8 Pro, 9, 9 Pro and E (AMOLED), epix (Gen 2) and epix Pro, MARQ (Gen 2 and Gen 3)
-- **Venu, vívoactive:** Venu 2, 2 Plus, 2S, 3, 3S, 4, vívoactive 5 and 6
-- **Approach, Descent, D2:** Approach S50, S70, S72, Descent Mk3, D2 Air X10, Mach 1, Mach 2, Mach 2 Pro
+- **Venu, vívoactive:** Venu 2, 2 Plus, 2S, 3, 3S, 4, vívoactive 6
+- **Approach, Descent, D2:** Approach S70, S72, Descent Mk3, D2 Air X10, Mach 1, Mach 2, Mach 2 Pro
 
 Not supported:
 
-- **Forerunner 165 (without Music) and 70, Instinct 3 AMOLED, Descent G2:** they cannot compress the images, the app would be about ten times as large.
+- **Forerunner 165 and 165 Music, vívoactive 5, Approach S50:** AMOLED watches without enhanced graphics support. The simulator crashes when it draws the scenes for the 165 Music, vívoactive 5 and S50.
+- **Forerunner 70, Instinct 3 AMOLED, Descent G2:** also without that support, and like the Forerunner 165 they cannot compress the images, the app would be about ten times as large.
 - **Watches without AMOLED** (for example Forerunner 255 and 955, fēnix 7, Solar models): 64 colours and smaller displays need their own artwork.
 - **Rectangular watches** (Venu Sq 2, Venu X1) and the Instinct Crossover with its physical hands.
 
