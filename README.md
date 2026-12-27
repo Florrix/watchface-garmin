@@ -9,15 +9,17 @@ Uhrzeit, Datum, Wetter mit Temperatur, Puls, Akku und Schritte in einer Bergland
 - **Finger halten** auf Wetter, Schritte, Akku oder Puls öffnet die passende Garmin-Ansicht.
 - **Always-on:** nur die dünne Uhrzeit auf Schwarz.
 
-**Stand:** Mit dem Garmin-SDK 9.3.1 kompiliert und im Simulator der Forerunner 265 getestet, noch nicht auf einer echten Uhr.
+**Stand:** Version 1.0.0 liegt seit dem 27.12.2026 bei Garmin zur Prüfung und ist über die Connect-IQ-App installiert. Temperaturabruf und Always-on sind bisher nur im Simulator geprüft.
 
 ## Weg 1: nur mit dem Handy (GitHub baut)
 
-1. Den Signierschlüssel als Secret `DEVELOPER_KEY` speichern (Settings > Secrets and variables > Actions). Er gehört nie in dieses öffentliche Repo.
+1. Den Signierschlüssel als Secret `DEVELOPER_KEY` speichern (Settings > Secrets and variables > Actions). Er gehört nie in dieses öffentliche Repo. Eine Kopie sicher aufbewahren: GitHub zeigt ihn nicht wieder an, und Garmin nimmt Updates nur mit demselben Schlüssel an.
 2. Einen Commit mit `[build]` in der Nachricht pushen. Ohne diesen Zusatz startet kein Build. `[test]` startet den Simulator-Test.
-3. Unter `dist/` liegen danach `klar-beta.iq` und `klar-release.iq`. Garmin verlangt für beide verschiedene App-IDs, eine Beta wird nie zur öffentlichen App.
-4. Hochladen unter https://apps-developer.garmin.com/en-US/developer/dashboard. Bilder und Texte liegen in `store/`.
-5. Beta installieren: in der Adresse der App `apps-developer` durch `apps` ersetzen, den Link am Handy öffnen und in der Connect-IQ-App installieren.
+3. Unter `dist/` liegt danach `klar-release.iq`.
+4. Hochladen unter https://apps-developer.garmin.com/en-US/developer/dashboard: beim ersten Mal als neue App, danach beim vorhandenen Eintrag über "Update app" mit höherer Versionsnummer. Bilder und Texte liegen in `store/`.
+5. Installieren, auch vor Garmins Freigabe: in der Adresse der App `apps-developer` durch `apps` ersetzen, den Link am Handy öffnen und in der Connect-IQ-App installieren. Dort muss dasselbe Garmin-Konto angemeldet sein wie im Dashboard.
+
+`klar-beta.iq` ist für einen getrennten Beta-Eintrag. Garmin verlangt dafür eine andere App-ID, eine Beta wird nie zur öffentlichen App.
 
 Der Build nutzt Community-Images (blackshadev) mit dem Garmin-SDK, nicht offizielle von Garmin.
 
