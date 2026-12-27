@@ -82,7 +82,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Im Garmin-Simulator testen
-        run: docker run --rm -v "$PWD:/w" --entrypoint bash ghcr.io/matco/connectiq-tester:latest /w/test/sim.sh szenen aod wetter
+        run: docker run --rm -v "$PWD:/w" --entrypoint bash ghcr.io/matco/connectiq-tester:latest /w/test/sim.sh wetter szenen aod
       - name: Screenshots unter dist/ ablegen
         if: always()
         env:
