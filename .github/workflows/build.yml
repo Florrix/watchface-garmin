@@ -1,8 +1,9 @@
-name: Watchface bauen
+name: Build watch face
 
-# Spart Build-Minuten: Ein normaler Push startet nichts.
-#   "[build]" in der Commit-Nachricht baut die Dateien (rund 1 Minute)
-#   "[test]"  prüft Temperaturabruf und Always-on im Simulator (rund 3 Minuten)
+# A normal push starts nothing.
+#   "[build]" in the commit message builds the packages for all watches.
+#             On main they are published as a GitHub release named after the version in manifest.xml.
+#   "[test]"  checks scenes, always-on and the weather request in the simulator, once per display size.
 on:
   push:
 
@@ -11,22 +12,29 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write   # legt das Ergebnis unter dist/ in diesen Branch
+  contents: read
+
+env:
+  # Community image with Garmin's SDK, simulator and all device files, pinned to a fixed state
+  IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
 
 jobs:
   build:
     if: contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        package: [release, beta, garmin]
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false   # die Container bekommen keinen Zugriff auf das Repo
+          persist-credentials: false   # the container gets no access to the repo
 
-      # Garmin verlangt eine Signatur. Der Schlüssel liegt nur als Secret DEVELOPER_KEY (base64) vor.
-      # Das Repo ist öffentlich, deshalb landet er weder im Code noch in den Ergebnissen.
-      # Ohne Secret läuft nur eine Prüfung mit Wegwerf-Schlüssel, dist/ bleibt dann unverändert.
-      - name: Signierschlüssel bereitstellen
+      # Garmin requires a signature. The key exists only as the secret DEVELOPER_KEY (base64).
+      # The repo is public, so the key ends up neither in the code nor in the results.
+      # Without the secret this only checks that the code builds, and nothing is published.
+      - name: Provide the signing key
         env:
           KEY: ${{ secrets.DEVELOPER_KEY }}
         run: |
@@ -36,60 +44,87 @@ jobs:
             echo "HAS_KEY=true" >> "$GITHUB_ENV"
           else
             openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -out developer_key
-            echo "::warning::Secret DEVELOPER_KEY fehlt, es wird nur geprüft, ob der Code baut."
+            echo "::warning::Secret DEVELOPER_KEY is missing, only checking that the code builds."
           fi
 
-      # Community-Image mit Garmin-SDK 9.3.1, auf einen festen Stand gepinnt.
-      # Das volle JRE kommt dazu, weil dem Image der JPG-Encoder für die Hintergrundbilder fehlt.
-      - name: Bauen (.prg für USB, .iq für die Beta)
-        run: |
-          cat > "$RUNNER_TEMP/build.sh" <<'SH'
-          set -e
-          apk add --no-cache openjdk17-jre >/dev/null
-          MB="java -jar /connectiq/bin/monkeybrains.jar -f monkey.jungle -y developer_key -w"
-          echo "::group::Typprüfung (nur zur Information)"
-          $MB -d fr265 -o /tmp/check.prg -l 2 || true
-          echo "::endgroup::"
-          $MB -d fr265 -o out/klar.prg -l 0
-          $MB -e -r -o out/klar-beta.iq -l 0
-          # Garmin verlangt für die öffentliche Version eine andere App-ID als für die Beta
-          sed -i 's/application id="[^"]*"/application id="56cbe7f0-2cf5-45fc-844e-5799916f4f6e"/' manifest.xml
-          $MB -e -r -o out/klar-release.iq -l 0
-          # Variante ohne Open-Meteo
-          java -jar /connectiq/bin/monkeybrains.jar -f monkey-garmin.jungle -y developer_key -w -e -r -o out/klar-garmin.iq -l 0
-          ls -la out
-          SH
-          docker run --rm -v "$PWD:/w" -v "$RUNNER_TEMP/build.sh:/build.sh" -w /w --entrypoint sh \
-            ghcr.io/blackshadev/garmin-connectiq-tools:9.3.1@sha256:679a38dde573700c368f634aab0a93a1a843869b19423d17a5418cbcb56ba72a /build.sh
-
-      - name: Ergebnis unter dist/ ablegen
-        if: env.HAS_KEY == 'true'
+      - name: Build
+        shell: bash   # with pipefail, so a failed build is not hidden by grep
         env:
-          TOKEN: ${{ github.token }}
+          PACKAGE: ${{ matrix.package }}
         run: |
-          mkdir -p dist && cp out/klar-beta.iq out/klar-release.iq out/klar-garmin.iq out/klar.prg dist/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist && git commit -qm "Build aus Lauf ${{ github.run_id }}" || exit 0
-          git push -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:$GITHUB_REF_NAME
+          jungle=monkey.jungle
+          case $PACKAGE in
+            # Garmin requires different app IDs for the public version and the beta
+            release) sed -i 's/application id="[^"]*"/application id="56cbe7f0-2cf5-45fc-844e-5799916f4f6e"/' manifest.xml ;;
+            garmin)  jungle=monkey-garmin.jungle ;;
+          esac
+          # No network: the community image sees the signing key
+          mc="docker run --rm --network none -v $PWD:/w -w /w --entrypoint java $IMAGE -jar /connectiq/bin/monkeybrains.jar -f $jungle -y developer_key -w -l 0"
+          $mc -e -r -o out/klar-$PACKAGE.iq | grep -v 'launcher icon'
+          if [ $PACKAGE = beta ]; then $mc -d fr265 -o out/klar-fr265.prg; fi
+          ls -la out
 
-  test:
-    if: contains(github.event.head_commit.message, '[test]')
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          name: klar-${{ matrix.package }}
+          path: |
+            out/*.iq
+            out/*.prg
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 5
+    permissions:
+      contents: write   # creates the GitHub release
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Im Garmin-Simulator testen
-        run: docker run --rm -v "$PWD:/w" --entrypoint bash ghcr.io/matco/connectiq-tester:latest /w/test/sim.sh wetter szenen aod
-      - name: Screenshots unter dist/ ablegen
-        if: always()
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish as GitHub release
         env:
-          TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p dist && cp shots/*.jpg dist/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist && git commit -qm "Screenshots aus Lauf ${{ github.run_id }}" || exit 0
-          git push -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:$GITHUB_REF_NAME
+          if ! ls out/*.iq >/dev/null 2>&1; then echo "Nothing signed, nothing to publish."; exit 0; fi
+          tag=v$(sed -nE 's/.*<iq:application [^>]*version="([^"]+)".*/\1/p' manifest.xml)
+          # Building the same version again replaces its files
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Klar ${tag#v}" --notes "Upload klar-release.iq to the Garmin dashboard, see README."
+          gh release upload "$tag" out/* --clobber
+
+  test:
+    if: contains(github.event.head_commit.message, '[test]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:   # one watch per display size, the weather request once
+          - { device: fr265s, modes: scenes aod }              # 360
+          - { device: fr170, modes: scenes aod }               # 390
+          - { device: fr265, modes: weather scenes aod }       # 416
+          - { device: fr965, modes: scenes aod }               # 454
+          - { device: fenix9pro51mm, modes: scenes aod }       # 466
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test in the Garmin simulator
+        env:
+          DEVICE: ${{ matrix.device }}
+          MODES: ${{ matrix.modes }}
+        run: docker run --rm -v "$PWD:/w" -e DEVICE --entrypoint bash "$IMAGE" /w/test/sim.sh $MODES
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.device }}
+          path: shots/*.jpg
+          retention-days: 14

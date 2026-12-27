@@ -5,7 +5,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.Time;
 
-// Holt die aktuelle Temperatur direkt von Open-Meteo (über die Handyverbindung).
+// Fetches the current temperature directly from Open-Meteo (through the phone connection).
 (:background)
 class WeatherService extends System.ServiceDelegate {
 
@@ -42,7 +42,7 @@ class WeatherService extends System.ServiceDelegate {
         if (code == 200 && data instanceof Lang.Dictionary) {
             var cur = data["current"];
             if (cur instanceof Lang.Dictionary && cur["temperature_2m"] != null && cur["weather_code"] != null) {
-                // [Temperatur °C, WMO-Code, Tag (1/0), Abrufzeit]
+                // [temperature °C, WMO code, day (1/0), time of request]
                 result = [cur["temperature_2m"], cur["weather_code"], cur["is_day"], Time.now().value()];
             }
         }

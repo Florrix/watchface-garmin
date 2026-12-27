@@ -14,8 +14,8 @@ class KlarApp extends Application.AppBase {
 
     (:typecheck(disableBackgroundCheck))
     function getInitialView() {
-        // Alle 5 Minuten aufwachen (kürzer erlaubt Garmin nicht). Geladen wird nur, wenn der
-        // letzte Erfolg 14 Minuten her ist. Nach einem Fehlschlag folgt so schnell ein neuer Versuch.
+        // Wake up every 5 minutes (Garmin allows no less). It only loads when the last success is
+        // 14 minutes old, so a failed request is retried soon.
         Background.registerForTemporalEvent(new Time.Duration(5 * 60));
         return [new KlarView(), new KlarDelegate()];
     }
@@ -24,7 +24,7 @@ class KlarApp extends Application.AppBase {
         return [new WeatherService()];
     }
 
-    // Läuft im Vordergrund, sobald der Hintergrundabruf fertig ist.
+    // Runs in the foreground once the background request is done.
     function onBackgroundData(data) as Void {
         if (data instanceof Lang.Array && data.size() == 4) {
             Application.Storage.setValue("wx", data);

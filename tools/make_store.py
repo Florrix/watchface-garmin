@@ -1,15 +1,18 @@
-"""Rendert die Bilder für den Connect-IQ-Store nach store/. Rechnet das Layout aus KlarView.mc nach."""
-import re,sys
+"""Renders the images for the Connect IQ store into store/, following the layout in KlarView.mc.
+Usage: python3 tools/make_store.py   (needs numpy, Pillow, resvg-py; run make_fonts and make_scenes first)"""
+import re
 import numpy as np
 from PIL import Image,ImageDraw
 import os
+from make_scenes import render,scene
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','')
+A=R+'resources-round-416x416/'
 K={k:int(v,0) for k,v in re.findall(r'const (\w+) = (0x\w+|\d+);',open(R+'source/KlarView.mc').read())}
 def rgb(c): return (c>>16,c>>8&255,c&255)
 class F:
     def __init__(s,n):
-        s.im=Image.open(R+f'resources/fonts/{n}.png');s.g={}
-        for l in open(R+f'resources/fonts/{n}.fnt'):
+        s.im=Image.open(A+f'fonts/{n}.png');s.g={}
+        for l in open(A+f'fonts/{n}.fnt'):
             if l.startswith('char '): d={k:int(v) for k,v in re.findall(r'(\w+)=(-?\d+)',l)};s.g[d['id']]=d
     def w(s,t): return sum(s.g[ord(c)]['xadvance'] for c in t)
 fo={n:F(n) for n in 'time_bold time_mid time_light temp value small weather icons'.split()}
@@ -20,9 +23,9 @@ def text(im,x,y,f,t,c):
 def it(im,cx,cy,fi,hi,i,ci,f,h,t,c,gap):
     wi=fo[fi].w(i);x=cx-(wi+gap+fo[f].w(t))//2
     text(im,x,cy-hi//2,fi,i,ci);text(im,x+wi+gap,cy-h//2,f,t,c)
-TS='.'
-def face(hh,mm,temp,icon,ic,steps,bat,hr,scene,old=None,sec=7,goal=10000,date='So, 27. Dez',moon=.62):
-    b=Image.open(R+f'resources/drawables/{scene}.png').convert('RGB').resize((1664,1664),0);d=ImageDraw.Draw(b);S=4
+TS=','
+def face(hh,mm,temp,icon,ic,steps,bat,hr,scene,old=None,sec=7,goal=10000,date='Sun, Dec 27',moon=.62):
+    b=Image.open(A+f'drawables/{scene}.png').convert('RGB').resize((1664,1664),0);d=ImageDraw.Draw(b);S=4
     X=lambda p:[(a*S,b_*S) for a,b_ in p]
     if scene in('clear_night','cloudy_night'):
         mx,my,r=K['X_MOON'],K['Y_MOON'],K['MOON_R'];d.ellipse(((mx-r)*S,(my-r)*S,(mx+r)*S,(my+r)*S),'#1B2A50')
@@ -58,23 +61,19 @@ def face(hh,mm,temp,icon,ic,steps,bat,hr,scene,old=None,sec=7,goal=10000,date='S
     it(im,208,K['Y_PULSE'],'icons',32,'a',K['C_PULSE'],'value',27,str(hr),0xffffff,7)
     return im
 
-if __name__!='__main__': raise SystemExit
-import io, subprocess
-import sys; sys.argv=['x', os.devnull]
-src=open(R+'tools/make_scenes.py').read().split('WX = (')[0]; ns={}; exec(src, ns)
 mask=Image.new('L',(1664,1664)); ImageDraw.Draw(mask).ellipse((0,0,1663,1663),fill=255); mask=mask.resize((416,416),Image.LANCZOS)
-shots=[('1-abend',face('17','45','9°','A',0xFFDC73,8432,52,92,'clear_dusk')),('2-tag',face('17','45','18°','C',0xFFDC73,8432,52,92,'cloudy_day')),
- ('3-schnee',face('17','45','-4°','I',0xBFE9FF,8432,52,92,'snow_day')),('4-nacht',face('17','45','3°','B',0xFFF3CF,8432,52,92,'clear_night',moon=.12)),('5-gewitter',face('17','45','21°','K',0xFFDC73,8432,52,92,'storm_dusk'))]
+shots=[('1-dusk',face('17','45','9°','A',0xFFDC73,8432,52,92,'clear_dusk')),('2-day',face('17','45','18°','C',0xFFDC73,8432,52,92,'cloudy_day')),
+ ('3-snow',face('17','45','-4°','I',0xBFE9FF,8432,52,92,'snow_day')),('4-night',face('17','45','3°','B',0xFFF3CF,8432,52,92,'clear_night',moon=.12)),('5-storm',face('17','45','21°','K',0xFFDC73,8432,52,92,'storm_dusk'))]
 def rnd(f):
     o=Image.new('RGB',(416,416)); o.paste(f,(0,0),mask); return o
 for n,f in shots: rnd(f).save(R+f'store/screenshot-{n}.jpg',quality=92)
-svg=lambda s,w,h: Image.open(io.BytesIO(subprocess.run(['rsvg-convert','-w',str(w),'-h',str(h)],input=s.encode(),capture_output=True,check=True).stdout)).convert('RGB')
-# Icon: Hauptgipfel mit Fahne und Gondel auf einfarbigem Grund
-scene=ns['scene']('day','clear'); g=scene[scene.index('<path d="M208.0 112.0'):]; g=g[:g.index('fill="#F0503C"/>')+len('fill="#F0503C"/>')]
+svg=render
+# Icon: main summit with flag and cable car on a plain background
+day=scene('day','clear'); g=day[day.index('<path d="M208.0 112.0'):]; g=g[:g.index('fill="#F0503C"/>')+len('fill="#F0503C"/>')]
 icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500"><rect width="500" height="500" fill="#2F8FD6"/><g transform="translate(-126 -118) scale(1.81)">'+g+'</g><rect y="424" width="500" height="76" fill="#2F7F6C"/><path d="M0 262 Q250 372 500 236" fill="none" stroke="#1B202B" stroke-width="6"/><g transform="translate(352 296)"><rect x="-4" y="-6" width="8" height="30" fill="#1B202B"/><rect x="-46" y="22" width="92" height="66" rx="14" fill="#F0503C"/><rect x="-34" y="36" width="29" height="24" rx="3" fill="#FFF3D6"/><rect x="5" y="36" width="29" height="24" rx="3" fill="#FFF3D6"/></g></svg>'
 i=svg(icon,500,500); i.save(R+'store/icon-500.png'); svg(icon,512,512).resize((128,128),Image.LANCZOS).save(R+'store/icon-128.png')
-# Titelbild
-d=ns['scene']('dusk','clear'); body=d[d.index('>')+1:d.rindex('</svg>')]
+# Hero image
+d=scene('dusk','clear'); body=d[d.index('>')+1:d.rindex('</svg>')]
 hero=svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720"><defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241B52"/><stop offset=".45" stop-color="#6B2C72"/><stop offset=".85" stop-color="#D9505F"/><stop offset="1" stop-color="#FFA552"/></linearGradient></defs><rect width="1440" height="720" fill="url(#h)"/>'
  +''.join(f'<path d="M{x-w} 720 L{x} {y} L{x+w*.12} 720Z" fill="{a}"/><path d="M{x} {y} L{x+w} 720 L{x+w*.12} 720Z" fill="{b}"/>' for x,y,w,a,b in ((120,360,330,'#94406A','#7F3765'),(1310,340,340,'#94406A','#7F3765'),(480,420,300,'#7F3765','#672C59'),(980,410,310,'#7F3765','#672C59'),(720,300,420,'#5B2A5C','#3E1D47')))
  +'<path d="M0 640 Q360 600 720 645 T1440 625 V720 H0Z" fill="#3D1C42"/><path d="M0 690 Q400 660 760 692 T1440 680 V720 H0Z" fill="#2B1535"/></svg>',1440,720)

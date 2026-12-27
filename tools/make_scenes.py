@@ -1,12 +1,13 @@
-"""Zeichnet die Hintergrundszenen (6 Wetterlagen x 4 Tageszeiten).
-Aufruf: python3 make_scenes.py <zielordner>   (braucht rsvg-convert, numpy, Pillow)"""
-import sys, subprocess, random, io, math
+"""Draws the background scenes (6 weather moods x 4 times of day) for every size in sizes.py.
+Usage: python3 tools/make_scenes.py   (needs numpy, Pillow, resvg-py)"""
+import random, io, math
 import numpy as np
 from PIL import Image
-out = sys.argv[1]
+import resvg_py
+from sizes import SIZES, folder
 BASE = 300
 
-# sky: Verlauf oben->Horizont; far/mid/peak: Berge (Licht, Schatten); hill: Huegel hinten->vorn
+# sky: gradient top->horizon; far/mid/peak: mountains (light, shadow); hill: hills back->front
 P = {
  "dawn": dict(sky=["#2B3A78","#70528F","#BE6B7E","#F2A884"], far=("#B07FA6","#97699A"), mid=("#8A5F92","#6F4C80"), peak=("#6A4A80","#493463"),
               snow=("#FFE3D6","#D9A9B8"), hill=["#5B4378","#43325F","#30264C","#211B3A"], tree="#2C2450", cloud="#FFD5C2", co=.6, lit=1),
@@ -25,7 +26,7 @@ STORM = {
  "dawn": ["#1D1B33","#37304F","#5B4A68","#8A6A78"], "day": ["#1B2638","#2E3D55","#4A5D76","#71869A"],
  "dusk": ["#1A1430","#33213F","#5A3350","#87505C"], "night":["#04060F","#0B1020","#161D33","#262F4A"],
 }
-SNOWHILL = {  # verschneiter Vordergrund, dunkel genug fuer weisse Schrift
+SNOWHILL = {  # snowy foreground, dark enough for white text
  "dawn": ["#8C7FA3","#73688F","#5B5279","#453E62"], "day": ["#7F9DB8","#64839F","#4C6B88","#3A566F"],
  "dusk": ["#80627F","#69506F","#523F5E","#3D2F4A"], "night":["#4A6388","#384E70","#293C59","#1C2B43"],
 }
@@ -35,7 +36,7 @@ def mix(a, b, t):
 poly = lambda pts, c, o=1: f'<path d="M{" L".join(f"{x:.1f} {y:.1f}" for x,y in pts)}Z" fill="{c}" opacity="{o}"/>'
 
 def peak(x, y, wl, wr, col, snow=None, sd=0):
-    """Berg mit Licht- und Schattenseite, optional Schneekappe"""
+    """Mountain with a lit and a shaded side, optional snow cap"""
     b = BASE; k = (x + wr*.10, b)
     s = poly([(x-wl,b),(x-wl*.55,y+(b-y)*.62),(x-wl*.42,y+(b-y)*.40),(x,y),k], col[0])
     s += poly([(x,y),(x+wr*.38,y+(b-y)*.36),(x+wr*.52,y+(b-y)*.60),(x+wr,b),k], col[1])
@@ -50,13 +51,13 @@ def cloud(x, y, s, c, o):
 def fir(x, b, h, c):
     return "".join(poly([(x-h*w,b-h*lo),(x,b-h*hi),(x+h*w,b-h*lo)], c) for w,lo,hi in((.30,.08,.55),(.23,.34,.78),(.15,.60,1)))+f'<rect x="{x-1}" y="{b-h*.1}" width="2" height="{h*.1+1}" fill="{c}"/>'
 def ridge(y0, pts, c):
-    """weiche Huegelkuppe"""
+    """soft hilltop"""
     d = f"M-5 420 L-5 {y0}"; X, Y = -5, y0
     for x, y in pts: d += f" C{(X+x)/2} {Y} {(X+x)/2} {y} {x} {y}"; X, Y = x, y
     return f'<path d="{d} L421 420Z" fill="{c}"/>'
 
 def scene(name, wx):
-    """wx: clear, cloudy, grey (bedeckt/Regen), snow, fog, storm"""
+    """wx: clear, cloudy, grey (overcast/rain), snow, fog, storm"""
     p = P[name]; rnd = random.Random(7); dull = wx in ("grey","snow","fog","storm")
     sky = STORM[name] if wx == "storm" else GREY[name] if dull else p["sky"]
     k = {"grey":.32,"snow":.30,"fog":.42,"storm":.30}.get(wx, 0)
@@ -70,7 +71,7 @@ def scene(name, wx):
             for _ in range(75 if name == "night" else 22):
                 x, y = rnd.uniform(10,406), rnd.uniform(8, 215 if name == "night" else 110); r = rnd.choice((.7,.9,1.2,1.7))
                 s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" opacity="{rnd.uniform(.35,.95):.2f}"/>'
-        # Den Mond zeichnet die Uhr in der echten Phase (drawMoon in KlarView.mc)
+        # The watch draws the moon in its real phase (drawMoon in KlarView.mc)
         if name == "day":
             s += '<circle cx="326" cy="84" r="62" fill="url(#g)"/><circle cx="326" cy="84" r="19" fill="#FFD95A"/>'
         if name == "dawn":
@@ -90,7 +91,7 @@ def scene(name, wx):
     if white: a, b = [tuple(mix(x, sn[1], .30) for x in m) for m in (a, b)]
     s += peak(110,196,96,88,a,sn,13)+peak(306,192,92,100,a,sn,14)+peak(22,206,70,84,a,sn,11)+peak(396,204,84,70,a,sn,11)
     if wx == "fog": s += '<rect y="180" width="416" height="110" fill="url(#f)" opacity=".26"/>'
-    # Hauptgipfel: seine Spitze trennt Stunden und Minuten
+    # Main summit: its tip separates hours and minutes
     F = [(208,112),(200,126),(193,136),(187,152),(178,164),(168,186),(150,206),(136,232),(108,262),(66,BASE)]
     R = [(208,112),(214,124),(224,137),(228,151),(240,166),(247,184),(266,207),(279,234),(310,264),(352,BASE)]
     rib = [(208,112),(211,130),(205,150),(214,174),(208,200),(222,232),(214,262),(226,BASE)]
@@ -100,12 +101,12 @@ def scene(name, wx):
     h = 1.0
     s += poly([(208,112),(200,126),(193,136),(188,149),(194,146),(199,161),(203,151),(206,157),(205,150),(211,130)], sn[0])
     s += poly([(208,112),(214,124),(224,137),(227,147),(221,146),(216,160),(211,149),(206,157),(205,150),(211,130)], sn[1])
-    if white:   # Schneerinnen, gedämpft wegen der Ziffern
+    if white:   # snow gullies, muted because of the digits
         for q in ([(181,176),(186,196),(176,214),(180,196)],[(236,176),(243,200),(236,216),(232,196)],[(204,186),(207,214),(199,236),(200,210)],[(150,226),(158,244),(140,262),(146,244)],[(272,232),(286,258),(270,262)]):
             s += poly(q, sn[1], .55)
-    # Gipfelfahne
+    # summit flag
     s += f'<rect x="207" y="93" width="2" height="21" fill="{"#23324A" if name=="day" else "#F2E3C8"}"/><path d="M209 93.5 L224 98.5 L209 104Z" fill="#F0503C"/>'
-    # vordere Kette, Schneekappen beginnen unter den Ziffern
+    # front range, snow caps start below the digits
     s += peak(62,226,88,58,b,sn,17)+peak(352,224,60,92,b,sn,18)
     s += peak(4,240,40,62,b,sn if white else None,10)+peak(412,238,60,40,b,sn if white else None,10)
     if wx == "fog":
@@ -124,14 +125,14 @@ def scene(name, wx):
         x = 96 + i*7 + rnd.uniform(-2,2)
         if 248 < x < 277: continue
         s += fir(x, 291 + 7*math.sin(math.pi*(x-90)/236), rnd.uniform(9,17), mix(tr, hl[0], .25))
-    # Berghuette mit Licht
+    # mountain hut with light
     dk = lambda c_: mix(c_, sky[1], {"day":0,"dawn":.2,"dusk":.25,"night":.4}[name])
     s += f'<g transform="translate(262 299) scale(.8)"><rect x="-12" y="-11" width="24" height="12" fill="{dk("#7A4B33")}"/><path d="M-16 -10 L0 -22 L16 -10Z" fill="{sn[0] if white else dk("#B5402F")}"/><rect x="-7" y="-8" width="5" height="5" fill="{"#FFE08A" if (p["lit"] or dull) else "#CFE6EE"}"/><rect x="3" y="-8" width="5" height="9" fill="{dk("#4A2C22")}"/></g>'
     s += ridge(299, [(80,304),(200,299),(320,307),(421,297)], hl[1])
     s += ridge(340, [(110,347),(230,341),(340,350),(421,342)], hl[2])
     s += ridge(388, [(100,381),(220,389),(330,382),(421,390)], hl[3])
     if wx == "fog": s += '<rect y="276" width="416" height="40" fill="url(#f)" opacity=".12"/>'
-    # Seilbahn: Stuetzen und durchhaengendes Seil. Die Gondel zeichnet die Uhr (gleiche Formel in KlarView.mc)
+    # Cable car: pylons and sagging cable. The watch draws the cabin (same formula in KlarView.mc)
     st = dk("#1B202B") if name in ("day",) else mix("#0A0C14", sky[1], .15)
     for x, y0, y1 in ((44,246,292),(372,224,290)):
         s += poly([(x-1.4,y0),(x+1.4,y0),(x+3.4,y1),(x-3.4,y1)], st) + f'<rect x="{x-7}" y="{y0-2.5}" width="14" height="3" rx="1" fill="{st}"/>'
@@ -139,14 +140,27 @@ def scene(name, wx):
     s += f'<path d="M{" L".join(f"{x:.1f} {y:.1f}" for x,y in cab)}" fill="none" stroke="{st}" stroke-width="1.8"/>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 416" width="416" height="416">{s}</svg>'
 
+def render(svg, width, height):
+    """SVG text as an RGB image"""
+    return Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=width, height=height)))).convert("RGB")
+
 WX = ("clear","cloudy","grey","snow","fog","storm")
 B = np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]) / 16 - .47
-for wx in WX:
-    for n in P:
-        png = subprocess.run(["rsvg-convert"], input=scene(n, wx).encode(), capture_output=True, check=True).stdout
-        a = np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(float)
-        # auf die 65.536 Farben der Uhr dithern, sonst entstehen Streifen im Himmel
-        t = np.tile(B, (104,104))[..., None]; lv = np.array([31,63,31])
-        a = np.clip(np.round(a/255*lv + t*.9), 0, lv) / lv * 255
-        yy, xx = np.mgrid[:416,:416]; a[(xx-207.5)**2+(yy-207.5)**2 > 209**2] = 0
-        Image.fromarray(np.round(a).astype("uint8")).save(f"{out}/{wx}_{n}.png")
+
+def main():
+    for size in SIZES:
+        out = folder(size, "drawables")
+        # dither to the 65,536 colours of the watch, otherwise the sky shows bands
+        t = np.tile(B, (size//4+1, size//4+1))[:size, :size, None]; lv = np.array([31,63,31])
+        yy, xx = np.mgrid[:size,:size]; c = (size-1)/2; outside = (xx-c)**2+(yy-c)**2 > (size/2+1)**2
+        for wx in WX:
+            for n in P:
+                a = np.asarray(render(scene(n, wx), size, size)).astype(float)
+                a = np.clip(np.round(a/255*lv + t*.9), 0, lv) / lv * 255
+                a[outside] = 0
+                Image.fromarray(np.round(a).astype("uint8")).save(f"{out}/{wx}_{n}.png")
+        with open(f"{out}/scenes.xml", "w") as o:
+            o.write("<drawables>\n" + "".join(f'    <bitmap id="{wx.title()}{n.title()}" filename="{wx}_{n}.png" packingFormat="jpg"/>\n' for wx in WX for n in P) + "</drawables>\n")
+
+if __name__ == "__main__":
+    main()
