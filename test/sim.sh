@@ -24,6 +24,7 @@ for m in "$@"; do
              montage shots/s[0-9]*.png -resize 300x -tile 6x -geometry +3+3 -quality 80 shots/$DEVICE-scenes.jpg
              cp shots/s08.png /tmp/one.png && convert /tmp/one.png -quality 90 shots/$DEVICE-single.jpg ;;
   esac
+  pgrep -x simulator >/dev/null || { echo "::error::Simulator crashed: $DEVICE $m"; tail -20 /tmp/sim.log; ok=1; }
   kill $pid 2>/dev/null; pkill -f monkeydo; pkill -x simulator; sleep 3; cat shots/$m.log
   grep -qE "Error|Exception" shots/$m.log && ok=1
 done
