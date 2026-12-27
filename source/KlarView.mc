@@ -3,7 +3,9 @@ import Toybox.ActivityMonitor;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.Application;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 class KlarView extends WatchUi.WatchFace {
@@ -22,12 +24,15 @@ class KlarView extends WatchUi.WatchFace {
     private const CX = 208;
     private const RING_R = 205;
     private const RING_W = 6;
-    private const Y_AGE = 32;
-    private const Y_WEATHER = 70;
+    private const Y_DATE = 28;
+    private const Y_WEATHER = 72;
     private const Y_TIME = 170;
     private const Y_ROW = 322;
     private const Y_PULSE = 364;
     private const PEAK_GAP = 48;     // Platz für den Gipfel zwischen Stunde und Minute
+    private const X_MOON = 325;
+    private const Y_MOON = 88;
+    private const MOON_R = 18;
     private const X_STEPS = 130;
     private const X_BATTERY = 286;
 
@@ -35,7 +40,7 @@ class KlarView extends WatchUi.WatchFace {
     private const H_TIME = 100;
     private const H_TEMP = 34;
     private const H_VALUE = 27;
-    private const H_SMALL = 17;
+    private const H_SMALL = 19;
     private const H_WEATHER = 50;
     private const H_ICON = 32;
     // --------------------------------------------------------------------------
@@ -46,6 +51,8 @@ class KlarView extends WatchUi.WatchFace {
     private var mSceneId = -1;
     private var mWx = null;         // Wetter, wird einmal pro Minute aufgefrischt
     private var mMinute = -1;
+    private var mDate = "";
+    private var mMoon = null;       // beleuchtete Mondfläche, null außerhalb klarer Nächte
 
     function initialize() {
         WatchFace.initialize();
@@ -98,11 +105,15 @@ class KlarView extends WatchUi.WatchFace {
             mMinute = clock.min;
             mWx = WeatherData.current();
             loadScene();
+            mDate = dateText(isGerman(settings));
+            mMoon = (mSceneId == 3 || mSceneId == 7) ? moonShape(moonPhase()) : null;
         }
         if (mScene != null) {
             dc.drawBitmap(0, 0, mScene);
         }
+        drawMoon(dc);
         drawPrecipitation(dc, clock.sec);
+        text(dc, CX - dc.getTextWidthInPixels(mDate, mSmall) / 2, Y_DATE - H_SMALL / 2, mSmall, mDate, C_TEXT);
         drawWeather(dc, settings);
         // Stunde und Minute links und rechts vom Gipfel
         var top = Y_TIME - H_TIME / 2;
@@ -149,6 +160,68 @@ class KlarView extends WatchUi.WatchFace {
         if (icon.equals("F")) { return 4; }
         if (icon.equals("K")) { return 5; }
         return 2;
+    }
+
+    private function dateText(german) as Lang.String {
+        var d = Time.Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        if (german) {
+            var tage = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+            var monate = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+            return tage[d.day_of_week - 1] + ", " + d.day + ". " + monate[d.month - 1];
+        }
+        var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return days[d.day_of_week - 1] + ", " + months[d.month - 1] + " " + d.day;
+    }
+
+    // Mondphase aus der mittleren Umlaufzeit: 0 Neumond, 0.25 zunehmend halb, 0.5 Vollmond.
+    // Ausgangspunkt ist der Neumond vom 6.1.2000, 18:14 UTC. Weicht höchstens rund einen halben Tag ab.
+    private function moonPhase() as Lang.Double {
+        var cycles = (Time.now().value() - 947182440).toDouble() / 2551442.8769d;
+        return cycles - cycles.toLong();
+    }
+
+    // Umriss der beleuchteten Fläche: außen der Mondrand, innen die Schattengrenze (halbe Ellipse)
+    private function moonShape(phase) as Lang.Array? {
+        if (phase < 0.02 || phase > 0.98) {
+            return null;    // Neumond
+        }
+        var side = (phase < 0.5) ? 1 : -1;      // zunehmend ist rechts beleuchtet
+        var inner = Math.cos(2 * Math.PI * phase);
+        var loc = Application.Storage.getValue("loc");
+        if (loc instanceof Lang.Array && loc[0] < 0) {
+            side = -side;                       // Südhalbkugel: spiegelverkehrt
+        }
+        var tilt = side * 0.42;                 // leicht zur Sonne geneigt
+        var n = 14;
+        var points = new [2 * n + 2];
+        for (var i = 0; i <= n; i++) {
+            var a = Math.PI * i / n - Math.PI / 2;
+            var y = MOON_R * Math.sin(a);
+            var w = MOON_R * Math.cos(a) * side;
+            points[i] = moonPoint(w, y, tilt);
+            points[2 * n + 1 - i] = moonPoint(w * inner, y, tilt);
+        }
+        return points;
+    }
+
+    private function moonPoint(x, y, tilt) as Lang.Array {
+        var c = Math.cos(tilt);
+        var s = Math.sin(tilt);
+        return [(X_MOON + x * c - y * s).toFloat(), (Y_MOON + x * s + y * c).toFloat()];
+    }
+
+    private function drawMoon(dc) as Void {
+        if (mSceneId != 3 && mSceneId != 7) {
+            return;
+        }
+        // Dunkle Scheibe: die unbeleuchtete Seite bleibt wie am echten Himmel schwach sichtbar
+        dc.setColor(0x1B2A50, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(X_MOON, Y_MOON, MOON_R);
+        if (mMoon != null) {
+            dc.setColor(0xFFF3CF, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(mMoon);
+        }
     }
 
     // Regen, Schnee und Blitz fallen in der Szene, solange das Display aktiv ist
@@ -211,14 +284,18 @@ class KlarView extends WatchUi.WatchFace {
         }
         var label = Math.round(t).toNumber().toString() + "°";
         var old = w[2] > 3600;
-        iconAndText(dc, CX, Y_WEATHER, mWeather, H_WEATHER, w[1], old ? C_DIM : iconColor(w[1]),
-            mTemp, H_TEMP, label, old ? C_DIM : C_TEXT, 9);
+        var cx = CX;
         if (old) {
             // Veraltete Werte ehrlich kennzeichnen statt als aktuell auszugeben
             var h = w[2] / 3600;
             var s = isGerman(settings) ? "vor " + h + " h" : h + " h ago";
-            text(dc, CX - dc.getTextWidthInPixels(s, mSmall) / 2, Y_AGE - H_SMALL / 2, mSmall, s, C_OLD);
+            var ws = dc.getTextWidthInPixels(s, mSmall);
+            var wl = dc.getTextWidthInPixels(w[1], mWeather) + 9 + dc.getTextWidthInPixels(label, mTemp);
+            cx = CX - (ws + 9) / 2;
+            text(dc, cx + wl / 2 + 9, Y_WEATHER + H_TEMP / 2 - H_SMALL, mSmall, s, C_OLD);
         }
+        iconAndText(dc, cx, Y_WEATHER, mWeather, H_WEATHER, w[1], old ? C_DIM : iconColor(w[1]),
+            mTemp, H_TEMP, label, old ? C_DIM : C_TEXT, 9);
     }
 
     private function iconColor(icon) as Lang.Number {

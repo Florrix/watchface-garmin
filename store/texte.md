@@ -8,7 +8,9 @@ A mountain panorama that lives with your day.
 
 The scene follows the real weather and the position of the sun: six weather moods times four times of day make 24 illustrations. Rain, snow and lightning move while the display is active. The summit separates hours and minutes, and a red cable car climbs towards your daily step goal.
 
-Shows time, temperature, weather, heart rate, steps and battery.
+On clear nights the moon appears in its real phase.
+
+Shows time, date, temperature, weather, heart rate, steps and battery.
 
 - Current temperature from Open-Meteo, requested about every 15 minutes while your phone is connected, with Garmin weather as backup
 - Honest about age: values older than an hour are labelled
@@ -25,7 +27,9 @@ Ein Bergpanorama, das deinen Tag miterlebt.
 
 Die Szene folgt dem echten Wetter und dem Sonnenstand: Sechs Wetterlagen mal vier Tageszeiten ergeben 24 Illustrationen. Regen, Schnee und Blitze bewegen sich, solange das Display aktiv ist. Der Gipfel trennt Stunden und Minuten, und eine rote Gondel fährt deinem Schrittziel entgegen.
 
-Zeigt Uhrzeit, Temperatur, Wetter, Puls, Schritte und Akku.
+In klaren Nächten steht der Mond in seiner echten Phase am Himmel.
+
+Zeigt Uhrzeit, Datum, Temperatur, Wetter, Puls, Schritte und Akku.
 
 - Aktuelle Temperatur von Open-Meteo, bei verbundenem Handy etwa alle 15 Minuten, Garmin-Wetter als Reserve
 - Werte, die älter als eine Stunde sind, werden gekennzeichnet

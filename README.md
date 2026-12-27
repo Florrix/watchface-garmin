@@ -1,9 +1,10 @@
 # Klar: Watchface für den Forerunner 265 (Music)
 
-Uhrzeit, Wetter mit Temperatur, Puls, Akku und Schritte in einer Berglandschaft, die mitlebt:
+Uhrzeit, Datum, Wetter mit Temperatur, Puls, Akku und Schritte in einer Berglandschaft, die mitlebt:
 
 - **Wetter:** sechs Szenen (klar, wolkig, bedeckt/Regen, Schnee, Nebel, Gewitter). Regen, Schnee und Blitze bewegen sich, solange das Display aktiv ist.
 - **Tageszeit:** Morgen, Tag, Abend und Nacht nach dem Sonnenstand an deinem Ort. Zusammen sind das 24 Bilder.
+- **Mond:** in klaren und wolkigen Nächten in der echten Phase, von der Uhr berechnet.
 - **Gondel und linker Bogen:** fahren mit deinen Schritten zum Tagesziel. **Rechter Bogen:** Akku.
 - **Finger halten** auf Wetter, Schritte, Akku oder Puls öffnet die passende Garmin-Ansicht.
 - **Always-on:** nur die dünne Uhrzeit auf Schwarz.

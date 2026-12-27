@@ -70,8 +70,7 @@ def scene(name, wx):
             for _ in range(75 if name == "night" else 22):
                 x, y = rnd.uniform(10,406), rnd.uniform(8, 215 if name == "night" else 110); r = rnd.choice((.7,.9,1.2,1.7))
                 s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" opacity="{rnd.uniform(.35,.95):.2f}"/>'
-        if name == "night":
-            s += '<circle cx="325" cy="86" r="52" fill="url(#g)" opacity=".45"/><path d="M333 69 A19 19 0 1 0 342 97 A15.5 15.5 0 0 1 333 69Z" fill="#FFF3CF"/>'
+        # Den Mond zeichnet die Uhr in der echten Phase (drawMoon in KlarView.mc)
         if name == "day":
             s += '<circle cx="326" cy="84" r="62" fill="url(#g)"/><circle cx="326" cy="84" r="19" fill="#FFD95A"/>'
         if name == "dawn":
@@ -80,6 +79,7 @@ def scene(name, wx):
             s += '<circle cx="346" cy="212" r="115" fill="url(#g)"/><circle cx="346" cy="212" r="26" fill="#FF8246"/>'
         L = ((78,100,.55),(362,146,.45),(36,186,.5))
         if wx == "cloudy": L = ((74,96,.95),(338,102,1.0),(32,168,.85),(392,176,.8),(128,140,.6),(286,150,.55))
+        if wx == "cloudy" and name == "night": L = ((74,96,.95),(376,132,.8),(32,168,.85),(128,140,.6),(262,120,.5))
         for x,y,z in L: s += cloud(x,y,z,p["cloud"],p["co"]*(.6 if y < 120 else .38))
     else:
         t0 = .04 if wx == "storm" else .10

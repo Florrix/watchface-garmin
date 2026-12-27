@@ -21,9 +21,17 @@ def it(im,cx,cy,fi,hi,i,ci,f,h,t,c,gap):
     wi=fo[fi].w(i);x=cx-(wi+gap+fo[f].w(t))//2
     text(im,x,cy-hi//2,fi,i,ci);text(im,x+wi+gap,cy-h//2,f,t,c)
 TS='.'
-def face(hh,mm,temp,icon,ic,steps,bat,hr,scene,old=None,sec=7,goal=10000):
+def face(hh,mm,temp,icon,ic,steps,bat,hr,scene,old=None,sec=7,goal=10000,date='So, 27. Dez',moon=.62):
     b=Image.open(R+f'resources/drawables/{scene}.png').convert('RGB').resize((1664,1664),0);d=ImageDraw.Draw(b);S=4
     X=lambda p:[(a*S,b_*S) for a,b_ in p]
+    if scene in('clear_night','cloudy_night'):
+        mx,my,r=K['X_MOON'],K['Y_MOON'],K['MOON_R'];d.ellipse(((mx-r)*S,(my-r)*S,(mx+r)*S,(my+r)*S),'#1B2A50')
+        if .02<=moon<=.98:
+            sd=1 if moon<.5 else -1;inn=np.cos(2*np.pi*moon);tl=sd*.42;P1,P2=[],[]
+            for i in range(15):
+                a=np.pi*i/14-np.pi/2;y=r*np.sin(a);w=r*np.cos(a)*sd;rot=lambda x:(mx+x*np.cos(tl)-y*np.sin(tl),my+x*np.sin(tl)+y*np.cos(tl))
+                P1.append(rot(w));P2.append(rot(w*inn))
+            d.polygon(X(P1+P2[::-1]),'#FFF3CF')
     if icon in 'GHJK':
         for i in range(60 if icon=='H' else 34):
             x=(i*i*37+i*101+sec*31)%416;y=(i*i*23+i*59+sec*83)%262;d.line(X([(x,y),(x-4,y+13)]),(0x9c,0xc4,0xde),8)
@@ -40,19 +48,23 @@ def face(hh,mm,temp,icon,ic,steps,bat,hr,scene,old=None,sec=7,goal=10000):
     d.line(X([(x,y-2),(x,y+9)]),'#1B202B',8);d.rectangle(q(x-5,y-2,11,3),'#1B202B');d.rounded_rectangle(q(x-12,y+8,25,18),16,'#F0503C');d.rectangle(q(x-9,y+12,8,6),'#FFF3D6');d.rectangle(q(x+2,y+12,8,6),'#FFF3D6')
     im=b.resize((416,416),Image.LANCZOS);T=K['Y_TIME']-50;g=K['PEAK_GAP']//2
     text(im,208-g-fo['time_bold'].w(hh),T,'time_bold',hh,0xffffff);text(im,208+g,T,'time_mid',mm,0xffffff)
-    it(im,208,K['Y_WEATHER'],'weather',50,icon,K['C_DIM'] if old else ic,'temp',34,temp,K['C_DIM'] if old else 0xffffff,9)
-    if old: text(im,208-fo['small'].w(old)//2,K['Y_AGE']-8,'small',old,K['C_OLD'])
+    H=K['H_SMALL'];text(im,208-fo['small'].w(date)//2,K['Y_DATE']-H//2,'small',date,0xffffff);cx=208
+    if old:
+        wl=fo['weather'].w(icon)+9+fo['temp'].w(temp);cx=208-(fo['small'].w(old)+9)//2
+        text(im,cx+wl//2+9,K['Y_WEATHER']+K['H_TEMP']//2-H,'small',old,K['C_OLD'])
+    it(im,cx,K['Y_WEATHER'],'weather',50,icon,K['C_DIM'] if old else ic,'temp',34,temp,K['C_DIM'] if old else 0xffffff,9)
     it(im,K['X_STEPS'],K['Y_ROW'],'icons',32,'b',K['C_STEPS'],'value',27,f'{steps:,}'.replace(',',TS),0xffffff,7)
     it(im,K['X_BATTERY'],K['Y_ROW'],'icons',32,'d',bc,'value',27,f'{bat}%',0xffffff,3)
     it(im,208,K['Y_PULSE'],'icons',32,'a',K['C_PULSE'],'value',27,str(hr),0xffffff,7)
     return im
 
+if __name__!='__main__': raise SystemExit
 import io, subprocess
 import sys; sys.argv=['x', os.devnull]
 src=open(R+'tools/make_scenes.py').read().split('WX = (')[0]; ns={}; exec(src, ns)
 mask=Image.new('L',(1664,1664)); ImageDraw.Draw(mask).ellipse((0,0,1663,1663),fill=255); mask=mask.resize((416,416),Image.LANCZOS)
 shots=[('1-abend',face('17','45','9°','A',0xFFDC73,8432,52,92,'clear_dusk')),('2-tag',face('17','45','18°','C',0xFFDC73,8432,52,92,'cloudy_day')),
- ('3-schnee',face('17','45','-4°','I',0xBFE9FF,8432,52,92,'snow_day')),('4-nacht',face('17','45','3°','B',0xFFF3CF,8432,52,92,'clear_night')),('5-gewitter',face('17','45','21°','K',0xFFDC73,8432,52,92,'storm_dusk'))]
+ ('3-schnee',face('17','45','-4°','I',0xBFE9FF,8432,52,92,'snow_day')),('4-nacht',face('17','45','3°','B',0xFFF3CF,8432,52,92,'clear_night',moon=.12)),('5-gewitter',face('17','45','21°','K',0xFFDC73,8432,52,92,'storm_dusk'))]
 def rnd(f):
     o=Image.new('RGB',(416,416)); o.paste(f,(0,0),mask); return o
 for n,f in shots: rnd(f).save(R+f'store/screenshot-{n}.jpg',quality=92)
