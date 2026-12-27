@@ -36,6 +36,8 @@ def build(name, path, glyphs, cap=None, size=None, tabular="", pad=0):
         sheet.paste(im, (px, py))
         rows.append(f"char id={cid} x={px} y={py} width={im.width} height={im.height} xoffset={xo} yoffset={yo} xadvance={a} page=0 chnl=15")
     sheet.save(f"{out}/{name}.png")
+    # Unterlängen (Komma, g) gehören zur Zeile, sonst schneidet die Uhr sie ab
+    line = max([line] + [yo + im.height for _, im, _, yo, _ in items])
     with open(f"{out}/{name}.fnt", "w") as o:
         o.write(f'info face="{name}" size={line} bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1 outline=0\n'
                 f'common lineHeight={line} base={line} scaleW={W} scaleH={H} pages=1 packed=0 alphaChnl=0 redChnl=0 greenChnl=0 blueChnl=0\n'

@@ -250,7 +250,7 @@ class KlarView extends WatchUi.WatchFace {
         }
         if (icon.equals("K") && sec % 4 < 2) {
             dc.setColor(0xFFE27A, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([[318, 62], [300, 92], [312, 92], [304, 116], [330, 84], [317, 84], [328, 62]]);
+            dc.fillPolygon([[342, 62], [324, 92], [336, 92], [328, 116], [354, 84], [341, 84], [352, 62]]);
         }
     }
 

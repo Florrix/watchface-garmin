@@ -27,7 +27,12 @@ if mode == "wetter":
         ("Background.registerForTemporalEvent(new Time.Duration(5 * 60));",
          'Application.Storage.setValue("loc", [52.52, 13.41]);\n        Background.registerForTemporalEvent(Time.now());'),
         ("    function onBackgroundData(data) as Void {\n", '    function onBackgroundData(data) as Void {\n        System.println("VORDERGRUND " + data);\n'))
+    # fester Ort Berlin, Tageszeit mitschreiben
+    sub(root + "/source/WeatherData.mc",
+        ("        rememberLocation(garmin);\n", ""),
+        ("        if (now < rise - 2400", '        System.println("SONNE jetzt=" + now + " auf=" + rise + " unter=" + set);\n        if (now < rise - 2400'),
+        ("import Toybox.Position;\n", "import Toybox.Position;\nimport Toybox.System;\n"))
     sub(root + "/source-openmeteo/WeatherService.mc",
         ("        var result = null;\n", '        var result = null;\n        System.println("ANTWORT " + code + " " + data);\n'))
 if mode == "aod":
-    sub(root + "/source/KlarView.mc", ("private var mSleeping = false;", "private var mSleeping = true;"))
+    sub(root + "/source/KlarView.mc", ("if (mSleeping && settings.requiresBurnInProtection)", "if (settings.requiresBurnInProtection)"))

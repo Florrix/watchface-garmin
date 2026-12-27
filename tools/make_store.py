@@ -38,7 +38,7 @@ def face(hh,mm,temp,icon,ic,steps,bat,hr,scene,old=None,sec=7,goal=10000,date='S
     if icon in 'IJ':
         for i in range(46):
             x=(i*i*37+i*89+sec*5)%416;y=(i*i*23+i*57+sec*17)%272;r=1+i%3;d.ellipse(((x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S),'white')
-    if icon=='K': d.polygon(X([[318,62],[300,92],[312,92],[304,116],[330,84],[317,84],[328,62]]),'#FFE27A')
+    if icon=='K': d.polygon(X([[342,62],[324,92],[336,92],[328,116],[354,84],[341,84],[352,62]]),'#FFE27A')
     def arc(a0,a1,c):
         r=(K['RING_R']+K['RING_W']/2)*S;m=208*S;d.arc((m-r,m-r,m+r,m+r),a0,a1,rgb(c),K['RING_W']*S)
     p=min(1,steps/goal);bc=K['C_LOW'] if bat<=15 else K['C_BATTERY']
